@@ -14,8 +14,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Forzar HTTPS en el entorno de Railway
-        if (env('APP_ENV') === 'production' || env('APP_URL') !== 'http://localhost') {
+        // Solo forzar HTTPS si NO estamos en local
+        if (config('app.env') === 'production' && config('app.url') !== 'http://localhost') {
             URL::forceScheme('https');
         }
     }

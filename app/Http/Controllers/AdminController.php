@@ -5,8 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Juego;
 use App\Models\Ticket;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AdminController extends Controller
 {
@@ -20,8 +19,9 @@ class AdminController extends Controller
         $ticketsPendientes = Ticket::where('estado', 'Pendiente')->count();
 
         // 2. Datos para la Gráfica Principal (Últimos 7 días)
-        $ultimos7Dias = collect(range(6, 0))->map(function($days) {
+        $ultimos7Dias = collect(range(6, 0))->map(function ($days) {
             $date = now()->subDays($days)->format('Y-m-d');
+
             return [
                 'fecha' => $date,
                 'usuarios' => User::where('role', 'cliente')->whereDate('created_at', $date)->count(),
@@ -31,7 +31,7 @@ class AdminController extends Controller
         });
 
         // Separamos los datos para Chart.js
-        $labels = $ultimos7Dias->pluck('fecha')->map(fn($d) => \Carbon\Carbon::parse($d)->format('d/m'))->toArray();
+        $labels = $ultimos7Dias->pluck('fecha')->map(fn ($d) => Carbon::parse($d)->format('d/m'))->toArray();
         $dataUsuarios = $ultimos7Dias->pluck('usuarios')->toArray();
         $dataJuegos = $ultimos7Dias->pluck('juegos')->toArray();
         $dataTickets = $ultimos7Dias->pluck('tickets')->toArray();
@@ -47,9 +47,4 @@ class AdminController extends Controller
             'topJuegosLabels', 'topJuegosData'
         ));
     }
-
-    // Métodos de las otras páginas (los dejamos por si acaso)
-    public function productos() { return view('admin.productos'); }
-    public function mensajes() { return view('admin.mensajes'); }
-    public function tickets() { return view('admin.tickets'); }
 }

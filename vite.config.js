@@ -8,12 +8,5 @@ export default defineConfig({
             refresh: true,
         }),
     ],
-    // Esto le dice a Vite que use HTTPS en producción
-    server: {
-        https: true,
-    },
-    build: {
-        // laravel-vite-plugin espera public/build/manifest.json
-        manifest: 'manifest.json',
-    }
+    // Eliminamos el server: { https: true } que causaba el conflicto local
 });
