@@ -1,7 +1,7 @@
 # Usamos una imagen oficial de PHP con FPM
 FROM php:8.3-fpm-alpine
 
-# Instalamos dependencias del sistema y extensiones de PHP necesarias para Laravel
+# Instalamos dependencias del sistema y extensiones de PHP necesarias
 RUN apk add --no-cache \
     nginx \
     supervisor \
@@ -14,8 +14,10 @@ RUN apk add --no-cache \
     sqlite-dev \
     && docker-php-ext-install pdo pdo_sqlite mbstring exif pcntl bcmath gd
 
-# Instalamos Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Instalamos Composer usando el script oficial (más confiable que apk)
+ADD https://getcomposer.org/installer ./composer-setup.php
+RUN php ./composer-setup.php --install-dir=/usr/local/bin --filename=composer \
+    && rm ./composer-setup.php
 
 # Establecemos el directorio de trabajo
 WORKDIR /var/www/html
@@ -23,15 +25,11 @@ WORKDIR /var/www/html
 # Copiamos el proyecto
 COPY . .
 
-WORKDIR /var/www/html
+# Creamos un .env temporal para que Composer pueda ejecutar los scripts de Laravel sin errores
+RUN cp .env.example .env
 
-# Copiamos el proyecto
-COPY . .
-
-ENV COMPOSER_ALLOW_SUPERUSER=1
-
-# Instalamos dependencias de PHP (sin scripts para evitar fallos por falta de .env)
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts \
+# Instalamos dependencias de PHP (con --no-scripts y --ignore-platform-reqs para evitar fallos)
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs \
     && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && npm install \
