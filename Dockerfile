@@ -40,4 +40,4 @@ RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cac
 EXPOSE 8080
 
 # El comando de inicio usa el puerto 8080
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8080
+CMD sh -c "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8080"
