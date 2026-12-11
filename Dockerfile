@@ -24,7 +24,7 @@ WORKDIR /var/www/html
 COPY . .
 
 # Creamos .env temporal y permitimos Composer como root
-RUN cp .env.example .env
+ENV APP_ENV=production
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # Instalamos PHP, Node y COMPILAMOS VITE
@@ -38,4 +38,4 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 EXPOSE 8000
 
 # Comando de inicio: Migramos y arrancamos en el puerto de Railway
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
+CMD php artisan config:cache && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
