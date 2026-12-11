@@ -13,7 +13,7 @@ export default defineConfig({
         https: true,
     },
     build: {
-        // Forzamos a que no use rutas absolutas de http
-        manifest: true,
+        // laravel-vite-plugin espera public/build/manifest.json
+        manifest: 'manifest.json',
     }
 });
