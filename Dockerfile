@@ -1,6 +1,6 @@
 FROM php:8.4-fpm-alpine
 
-# Instalamos dependencias del sistema y extensiones de PHP
+# Instalamos dependencias del sistema, PHP y Node.js
 RUN apk add --no-cache \
     nginx \
     supervisor \
@@ -23,19 +23,21 @@ WORKDIR /var/www/html
 # Copiamos el proyecto
 COPY . .
 
-# Creamos .env temporal y permitimos Composer como root
-ENV APP_ENV=production
+# Variables de entorno para Composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-# Instalamos PHP, Node y COMPILAMOS VITE
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs \
-    && npm install \
-    && npm run build \
-    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+# Instalamos dependencias de PHP
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
+
+# Instalamos Node y COMPILAMOS VITE explícitamente
+RUN npm install && npm run build
+
+# Ajustamos permisos para que Laravel pueda escribir
+RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache public/build
 
 # Exponemos el puerto
 EXPOSE 8000
 
-# Comando de inicio: Migramos y arrancamos en el puerto de Railway
-CMD php artisan config:cache && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
+# El comando de inicio (eliminamos el config:cache para que no haya problemas de variables)
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
