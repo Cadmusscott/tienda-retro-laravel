@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\URL; // <-- Importante
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider; // <-- Importante
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,8 +14,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Solo forzar HTTPS si NO estamos en local
-        if (config('app.env') === 'production' && config('app.url') !== 'http://localhost') {
+        // Forzar HTTPS solo si APP_URL ya es https (ej. Railway).
+        // En local o por HTTP interno nunca se fuerza, para que los assets carguen bien.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
     }
