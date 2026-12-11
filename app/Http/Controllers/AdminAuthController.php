@@ -27,9 +27,6 @@ class AdminAuthController extends Controller
         // 2. Usamos explícitamente la guardia 'admin'
         if (Auth::guard('admin')->attempt($credentials)) {
             if (Auth::guard('admin')->user()->role === 'admin') {
-                // Un navegador no puede tener sesión de cliente y de admin a la vez.
-                Auth::guard('web')->logout();
-
                 $request->session()->regenerate();
 
                 return redirect()->route('admin.resumen');
@@ -48,9 +45,15 @@ class AdminAuthController extends Controller
     // 3. Método para cerrar sesión solo del admin
     public function logout(Request $request)
     {
+        // Cierra solo la sesión de admin. La de cliente (si está abierta) se conserva.
         Auth::guard('admin')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+
+        if (Auth::guard('web')->check()) {
+            $request->session()->regenerate();
+        } else {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect()->route('admin.login');
     }

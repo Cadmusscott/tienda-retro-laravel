@@ -25,7 +25,28 @@ class SessionIsolationTest extends TestCase
         $this->get('/admin/resumen')->assertRedirect('/admin/login');
     }
 
-    public function test_client_login_closes_admin_session(): void
+    public function test_admin_login_keeps_client_session_open(): void
+    {
+        $admin = $this->admin();
+        $cliente = $this->cliente();
+
+        $this->post('/login', [
+            'email' => $cliente->email,
+            'password' => 'password',
+        ])->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($cliente, 'web');
+
+        $this->post('/admin/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect('/admin/resumen');
+
+        $this->assertAuthenticatedAs($admin, 'admin');
+        $this->assertAuthenticatedAs($cliente, 'web');
+    }
+
+    public function test_client_login_keeps_admin_session_open(): void
     {
         $admin = $this->admin();
         $cliente = $this->cliente();
@@ -40,36 +61,51 @@ class SessionIsolationTest extends TestCase
         $this->post('/login', [
             'email' => $cliente->email,
             'password' => 'password',
-        ]);
+        ])->assertRedirect('/');
 
         $this->assertAuthenticatedAs($cliente, 'web');
-        $this->assertGuest('admin');
+        $this->assertAuthenticatedAs($admin, 'admin');
     }
 
-    public function test_admin_login_closes_client_session(): void
+    public function test_admin_logout_keeps_client_session_open(): void
     {
         $admin = $this->admin();
         $cliente = $this->cliente();
-
-        $this->actingAs($cliente, 'web');
-        $this->assertAuthenticatedAs($cliente, 'web');
 
         $this->post('/admin/login', [
             'email' => $admin->email,
             'password' => 'password',
         ]);
 
-        $this->assertAuthenticatedAs($admin, 'admin');
-        $this->assertGuest('web');
+        $this->post('/login', [
+            'email' => $cliente->email,
+            'password' => 'password',
+        ]);
+
+        $this->post('/admin/logout')->assertRedirect('/admin/login');
+
+        $this->assertGuest('admin');
+        $this->assertAuthenticatedAs($cliente, 'web');
     }
 
-    public function test_admin_logout_returns_to_admin_login(): void
+    public function test_client_logout_keeps_admin_session_open(): void
     {
         $admin = $this->admin();
+        $cliente = $this->cliente();
 
-        $response = $this->actingAs($admin, 'admin')->post('/admin/logout');
+        $this->post('/login', [
+            'email' => $cliente->email,
+            'password' => 'password',
+        ]);
 
-        $response->assertRedirect('/admin/login');
-        $this->assertGuest('admin');
+        $this->post('/admin/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->assertGuest('web');
+        $this->assertAuthenticatedAs($admin, 'admin');
     }
 }

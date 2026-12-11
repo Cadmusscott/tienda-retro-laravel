@@ -47,9 +47,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // Un navegador no puede tener sesión de cliente y de admin a la vez.
-        Auth::guard('admin')->logout();
-
         if (Auth::user()->role === 'admin') {
             return redirect()->intended(route('admin.resumen'));
         }

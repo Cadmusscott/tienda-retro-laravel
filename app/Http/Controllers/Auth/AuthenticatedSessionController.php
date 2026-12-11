@@ -26,9 +26,6 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        // Un navegador no puede tener sesión de cliente y de admin a la vez.
-        Auth::guard('admin')->logout();
-
         $request->session()->regenerate();
 
         return redirect()->intended(route('tienda.index'));
@@ -39,11 +36,15 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Cierra solo la sesión de cliente. La de admin (si está abierta) se conserva.
         Auth::guard('web')->logout();
 
-        $request->session()->invalidate();
-
-        $request->session()->regenerateToken();
+        if (Auth::guard('admin')->check()) {
+            $request->session()->regenerate();
+        } else {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect('/');
     }
