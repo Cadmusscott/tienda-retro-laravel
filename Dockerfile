@@ -29,15 +29,15 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 # Instalamos dependencias de PHP
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --ignore-platform-reqs
 
-# Instalamos Node y COMPILAMOS VITE explícitamente
+# Instalamos Node y COMPILAMOS VITE
 RUN npm install && npm run build
 
-# Ajustamos permisos para que Laravel pueda escribir
+# Ajustamos permisos
 RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache public/build
 
-# Exponemos el puerto
-EXPOSE 8000
+# Exponemos el puerto 8080
+EXPOSE 8080
 
-# El comando de inicio (eliminamos el config:cache para que no haya problemas de variables)
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
+# El comando de inicio usa el puerto 8080
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8080
