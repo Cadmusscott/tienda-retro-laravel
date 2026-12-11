@@ -13,6 +13,7 @@ class AdminAuthController extends Controller
         if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.resumen');
         }
+
         return view('admin.auth.login');
     }
 
@@ -26,10 +27,15 @@ class AdminAuthController extends Controller
         // 2. Usamos explícitamente la guardia 'admin'
         if (Auth::guard('admin')->attempt($credentials)) {
             if (Auth::guard('admin')->user()->role === 'admin') {
+                // Un navegador no puede tener sesión de cliente y de admin a la vez.
+                Auth::guard('web')->logout();
+
                 $request->session()->regenerate();
-                return redirect()->intended(route('admin.resumen'));
+
+                return redirect()->route('admin.resumen');
             } else {
                 Auth::guard('admin')->logout();
+
                 return back()->withErrors(['email' => 'No tienes permisos de administrador.']);
             }
         }
@@ -45,6 +51,7 @@ class AdminAuthController extends Controller
         Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('admin.login');
     }
 }

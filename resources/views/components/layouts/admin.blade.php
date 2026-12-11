@@ -36,7 +36,7 @@
 
             <!-- Footer del Sidebar -->
             <div class="p-4 border-t border-gray-700 text-sm">
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" class="hover:text-red-400 font-bold">← Logout</button>
                 </form>

@@ -26,6 +26,9 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Un navegador no puede tener sesión de cliente y de admin a la vez.
+        Auth::guard('admin')->logout();
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('tienda.index'));
