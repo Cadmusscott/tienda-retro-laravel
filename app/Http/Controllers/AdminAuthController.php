@@ -7,17 +7,15 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminAuthController extends Controller
 {
-    // Mostrar el formulario de login de admin
     public function showLogin()
     {
-        // Si ya está logueado, lo mandamos al panel
-        if (Auth::check()) {
+        // Si ya está logueado como admin, lo mandamos al panel
+        if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.resumen');
         }
         return view('admin.auth.login');
     }
 
-    // Procesar el login del admin
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -25,14 +23,13 @@ class AdminAuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
-            // Verificamos si es admin
-            if (Auth::user()->role === 'admin') {
+        // 2. Usamos explícitamente la guardia 'admin'
+        if (Auth::guard('admin')->attempt($credentials)) {
+            if (Auth::guard('admin')->user()->role === 'admin') {
                 $request->session()->regenerate();
                 return redirect()->intended(route('admin.resumen'));
             } else {
-                // Si es cliente, cerramos la sesión y lanzamos error
-                Auth::logout();
+                Auth::guard('admin')->logout();
                 return back()->withErrors(['email' => 'No tienes permisos de administrador.']);
             }
         }
@@ -40,5 +37,14 @@ class AdminAuthController extends Controller
         return back()->withErrors([
             'email' => 'Las credenciales no coinciden con nuestros registros.',
         ])->onlyInput('email');
+    }
+
+    // 3. Método para cerrar sesión solo del admin
+    public function logout(Request $request)
+    {
+        Auth::guard('admin')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('admin.login');
     }
 }

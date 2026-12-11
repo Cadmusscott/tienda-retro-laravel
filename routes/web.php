@@ -48,29 +48,24 @@ Route::prefix('admin')->group(function () {
 });
 
 // 2. Panel de Administración (Requiere ser Admin)
-Route::middleware('admin')->prefix('admin')->group(function () {
+Route::middleware('auth:admin')->prefix('admin')->group(function () {
 
-    // Redirección del dashboard al resumen
     Route::get('/dashboard', function () {
         return redirect()->route('admin.resumen');
     })->name('dashboard');
 
-    // Resumen
     Route::get('/resumen', [AdminController::class, 'resumen'])->name('admin.resumen');
-
-    // Productos
     Route::get('/productos', [AdminProductoController::class, 'index'])->name('admin.productos');
     Route::post('/productos', [AdminProductoController::class, 'store'])->name('admin.productos.store');
     Route::put('/productos/{producto}', [AdminProductoController::class, 'update'])->name('admin.productos.update');
-
-    // Mensajes
     Route::get('/mensajes', [AdminMensajeController::class, 'index'])->name('admin.mensajes');
     Route::get('/mensajes/fetch/{receptor_id}', [AdminMensajeController::class, 'fetch'])->name('admin.mensajes.fetch');
     Route::post('/mensajes', [AdminMensajeController::class, 'store'])->name('admin.mensajes.store');
-
-    // Tickets
     Route::get('/tickets', [AdminTicketController::class, 'index'])->name('admin.tickets');
     Route::put('/tickets/{ticket}', [AdminTicketController::class, 'update'])->name('admin.tickets.update');
+
+    // Ruta de logout para admin
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 });
 
 

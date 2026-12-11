@@ -4,15 +4,14 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
 
 class EsAdmin
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next)
     {
-        // Si no está logueado o su rol no es 'admin', lo pateamos al login de admin
-        if (!Auth::check() || Auth::user()->role !== 'admin') {
+        // Verificamos usando la guardia 'admin'
+        if (!Auth::guard('admin')->check() || Auth::guard('admin')->user()->role !== 'admin') {
             return redirect()->route('admin.login')->withErrors(['email' => 'Acceso denegado. Se requieren permisos de administrador.']);
         }
 

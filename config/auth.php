@@ -42,7 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
-    ],
+
+        // 1. Nueva guardia para el panel de administración
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+],
 
     /*
     |--------------------------------------------------------------------------

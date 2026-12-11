@@ -6,6 +6,7 @@ use App\Models\Juego;
 use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
 class TiendaController extends Controller
 {
     public function index(Request $request)
@@ -28,9 +29,14 @@ class TiendaController extends Controller
 
     public function comprar(Request $request)
     {
-        // Solo usuarios logueados pueden comprar
+        // 1. Verificar que esté logueado
         if (!Auth::check()) {
             return redirect()->route('login')->with('error', 'Debes iniciar sesión para comprar.');
+        }
+
+        // 2. Evitar que un ADMIN compre (los admins no son clientes)
+        if (Auth::user()->role === 'admin') {
+            return redirect()->route('tienda.index')->with('error', 'Los administradores no pueden realizar compras. Inicia sesión como cliente.');
         }
 
         $request->validate([
@@ -49,7 +55,7 @@ class TiendaController extends Controller
         $siguienteNumero = $ultimoTicket ? $ultimoTicket->id + 1 : 1;
         $codigo = 'SOL' . date('Y') . '-' . str_pad($siguienteNumero, 6, '0', STR_PAD_LEFT);
 
-        // Guardar la tarjeta de forma segura (solo mostramos los últimos 4 dígitos)
+        // Guardar la tarjeta de forma segura
         $tarjetaEnmascarada = '**** **** **** ' . substr($request->tarjeta, -4);
 
         // Crear el ticket de compra
