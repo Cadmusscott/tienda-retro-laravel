@@ -23,8 +23,13 @@ WORKDIR /var/www/html
 # Copiamos el proyecto
 COPY . .
 
-# Instalamos dependencias de PHP (sin dev) y compilamos assets
-RUN composer install --no-dev --optimize-autoloader --no-interaction \
+WORKDIR /var/www/html
+
+# Copiamos el proyecto
+COPY . .
+
+# Instalamos dependencias de PHP (sin scripts para evitar fallos por falta de .env)
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts \
     && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && npm install \
