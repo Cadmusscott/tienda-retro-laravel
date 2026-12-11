@@ -8,4 +8,12 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    // Esto le dice a Vite que use HTTPS en producción
+    server: {
+        https: true,
+    },
+    build: {
+        // Forzamos a que no use rutas absolutas de http
+        manifest: true,
+    }
 });
